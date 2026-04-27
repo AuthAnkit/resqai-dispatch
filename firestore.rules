@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Incidents: anyone can create (public reporters), only authenticated can read/update
+    match /incidents/{incidentId} {
+      allow create: true;
+      allow read, update: if request.auth != null;
+    }
+
+    // Responders: only authenticated users
+    match /responders/{responderId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // Default: deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
